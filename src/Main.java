@@ -1,4 +1,6 @@
+import graph.Graph;
 import model.Location;
+import service.GraphService;
 import service.SortingService;
 import util.CSVReader;
 import sort.QuickSortLastPivot;
@@ -21,6 +23,8 @@ public class Main {
         List<Location> datasetC =
                 CSVReader.readCandidates("data/candidates_C.csv");
 
+        Graph roadNetwork = CSVReader.readPaths("data/paths.csv");
+
         // Pivot strategies (experimental variables)
         Sorter lastPivot = new QuickSortLastPivot();
         Sorter middlePivot = new QuickSortMiddlePivot();
@@ -29,6 +33,8 @@ public class Main {
         runExperiment("Dataset A", datasetA, lastPivot, middlePivot);
         runExperiment("Dataset B", datasetB, lastPivot, middlePivot);
         runExperiment("Dataset C", datasetC, lastPivot, middlePivot);
+
+        GraphService.runTaskB(roadNetwork, datasetA, datasetB, datasetC);
     }
 
     private static void runExperiment(String datasetName,
