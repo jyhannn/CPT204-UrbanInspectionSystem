@@ -5,6 +5,7 @@ import model.Edge;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,4 +39,53 @@ public class Graph {
     public Set<String> vertices() {
         return adjacency.keySet();
     }
+
+    /**
+     * One entry per unordered pair (deduplicated via canonical key). Useful for visualization.
+     */
+    public List<UndirectedStem> distinctEdges() {
+
+        List<UndirectedStem> out = new ArrayList<>();
+        Set<String> keys = new HashSet<>();
+
+        for (String u : adjacency.keySet()) {
+
+            for (Edge e : neighbours(u)) {
+
+                String v = e.getTo();
+                String a = u.compareTo(v) <= 0 ? u : v;
+                String b = u.compareTo(v) <= 0 ? v : u;
+                String key = a + "|" + b;
+
+                if (keys.add(key)) {
+
+                    out.add(new UndirectedStem(a, b, e.getWeight()));
+                }
+
+            }
+
+        }
+
+        return out;
+
+    }
+
+    public static final class UndirectedStem {
+
+        public final String a;
+        public final String b;
+        public final double weight;
+
+        public UndirectedStem(String a, String b, double weight) {
+
+            this.a = a;
+
+            this.b = b;
+
+            this.weight = weight;
+
+        }
+
+    }
+
 }

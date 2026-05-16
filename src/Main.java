@@ -1,3 +1,4 @@
+import ui.PathQueryFrame;
 import graph.Graph;
 import model.Location;
 import service.GraphService;
@@ -34,7 +35,67 @@ public class Main {
         runExperiment("Dataset B", datasetB, lastPivot, middlePivot);
         runExperiment("Dataset C", datasetC, lastPivot, middlePivot);
 
-        GraphService.runTaskB(roadNetwork, datasetA, datasetB, datasetC);
+        GraphService.runTaskB(roadNetwork,
+                datasetA,
+                datasetB,
+                datasetC,
+                visualFlag(args),
+                fancyBenchmarkFlag(args));
+
+        if (queryUiFlag(args)) {
+
+            PathQueryFrame.launch(roadNetwork);
+
+        }
+
+    }
+
+    private static boolean visualFlag(String[] cli) {
+
+        for (String token : cli) {
+
+            if ("--visual".equalsIgnoreCase(token)) {
+
+                return true;
+
+            }
+
+        }
+
+        return false;
+
+    }
+
+    private static boolean fancyBenchmarkFlag(String[] cli) {
+
+        for (String token : cli) {
+
+            if ("--bench".equalsIgnoreCase(token)) {
+
+                return true;
+
+            }
+
+        }
+
+        return false;
+
+    }
+
+    private static boolean queryUiFlag(String[] cli) {
+
+        for (String token : cli) {
+
+            if ("--query".equalsIgnoreCase(token)) {
+
+                return true;
+
+            }
+
+        }
+
+        return false;
+
     }
 
     private static void runExperiment(String datasetName,
