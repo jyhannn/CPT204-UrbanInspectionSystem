@@ -1,5 +1,6 @@
 package util;
 
+import graph.Graph;
 import model.Location;
 
 import java.io.BufferedReader;
@@ -37,5 +38,37 @@ public class CSVReader {
         }
 
         return locations;
+    }
+    
+    public static Graph readPaths(String filePath) {
+
+        Graph graph = new Graph();
+
+        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
+
+            String line;
+            br.readLine(); // skip header
+
+            while ((line = br.readLine()) != null) {
+
+                if (line.isBlank()) {
+                    continue;
+                }
+
+                String[] data = line.split(",");
+
+                String from = data[0].trim();
+                String to = data[1].trim();
+                double weight = Double.parseDouble(data[2].trim());
+
+                graph.addUndirectedEdge(from, to, weight);
+            }
+
+        } catch (IOException e) {
+            System.out.println("Error reading file: " + filePath);
+            e.printStackTrace();
+        }
+
+        return graph;
     }
 }
