@@ -9,6 +9,10 @@ import java.util.List;
 
 public class SortingService {
 
+    // Benchmark configuration
+    private static final int WARMUP_RUNS = 50;
+    private static final int BENCHMARK_RUNS = 100;
+
     public static List<Location> getTop10(List<Location> sortedList) {
 
         List<Location> top10 = new ArrayList<>();
@@ -33,50 +37,97 @@ public class SortingService {
         Sorter bubbleSort = new BubbleSort();
         Sorter mergeSort = new MergeSort();
 
-        // Baselines
-        double bubbleTime =
-                Timer.measureAverageRuntime(bubbleSort, originalList, 5);
+        // =========================
+        // Runtime measurement (ns)
+        // =========================
 
-        double mergeTime =
-                Timer.measureAverageRuntime(mergeSort, originalList, 5);
+        double bubbleTimeNs =
+                Timer.measureAverageRuntime(
+                        bubbleSort,
+                        originalList,
+                        WARMUP_RUNS,
+                        BENCHMARK_RUNS
+                );
 
-        // Pivot comparison (core experiment)
-        double lastTime =
-                Timer.measureAverageRuntime(lastPivot, originalList, 5);
+        double mergeTimeNs =
+                Timer.measureAverageRuntime(
+                        mergeSort,
+                        originalList,
+                        WARMUP_RUNS,
+                        BENCHMARK_RUNS
+                );
 
-        double middleTime =
-                Timer.measureAverageRuntime(middlePivot, originalList, 5);
+        double lastTimeNs =
+                Timer.measureAverageRuntime(
+                        lastPivot,
+                        originalList,
+                        WARMUP_RUNS,
+                        BENCHMARK_RUNS
+                );
 
-        // Print baseline first (optional but clean)
+        double middleTimeNs =
+                Timer.measureAverageRuntime(
+                        middlePivot,
+                        originalList,
+                        WARMUP_RUNS,
+                        BENCHMARK_RUNS
+                );
+
+        // =========================
+        // Output baseline algorithms
+        // =========================
+
+        System.out.println("Sorting Performance (ns):");
+
         System.out.printf("%-25s : %.2f ns%n",
-                bubbleSort.getAlgorithmName(), bubbleTime);
+                bubbleSort.getAlgorithmName(),
+                bubbleTimeNs);
 
         System.out.printf("%-25s : %.2f ns%n",
-                mergeSort.getAlgorithmName(), mergeTime);
+                mergeSort.getAlgorithmName(),
+                mergeTimeNs);
 
         System.out.println();
 
-        // Pivot comparison (MAIN RESULT)
-        System.out.println("QuickSort Pivot Comparison:");
-        System.out.printf("  %-20s : %.2f ns%n",
-                "Last Pivot", lastTime);
+        // =========================
+        // Pivot strategy comparison
+        // =========================
+
+        System.out.println("QuickSort Pivot Comparison (ns):");
 
         System.out.printf("  %-20s : %.2f ns%n",
-                "Middle Pivot", middleTime);
+                "Last Pivot",
+                lastTimeNs);
+
+        System.out.printf("  %-20s : %.2f ns%n",
+                "Middle Pivot",
+                middleTimeNs);
 
         System.out.println();
 
-        // Only ONE top 10 output (using Middle Pivot result)
-        List<Location> sortedList = new ArrayList<>(originalList);
+        // =========================
+        // Generate sorted result
+        // =========================
+
+        List<Location> sortedList =
+                new ArrayList<>(originalList);
+
         middlePivot.sort(sortedList);
 
-        List<Location> top10 = getTop10(sortedList);
+        List<Location> top10 =
+                getTop10(sortedList);
+
+        // =========================
+        // Output Top 10
+        // =========================
 
         System.out.println("Top 10 Locations:");
-        for (int i = 0; i < top10.size(); i++) {
-            System.out.println((i + 1) + ". " + top10.get(i));
-        }
 
-        System.out.println("==================================================\n");
+        for (int i = 0; i < top10.size(); i++) {
+
+            System.out.println(
+                    (i + 1) + ". " + top10.get(i)
+            );
+        }
     }
 }

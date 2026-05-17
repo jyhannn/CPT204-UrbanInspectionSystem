@@ -8,33 +8,39 @@ import java.util.List;
 
 public class Timer {
 
-    // Warm-up + repeated testing
-    public static double measureAverageRuntime(Sorter sorter,
-                                               List<Location> originalList,
-                                               int runs) {
+    public static double measureAverageRuntime(
+            Sorter sorter,
+            List<Location> originalList,
+            int warmupRuns,
+            int benchmarkRuns) {
 
-        // Warm-up runs
-        for (int i = 0; i < 2; i++) {
 
-            List<Location> warmupList = new ArrayList<>(originalList);
+        // Warm-up phase
+        for (int i = 0; i < warmupRuns; i++) {
+
+            List<Location> warmupList =
+                    new ArrayList<>(originalList);
+
             sorter.sort(warmupList);
         }
 
+        // Benchmark phase
         long totalTime = 0;
 
-        for (int i = 0; i < runs; i++) {
+        for (int i = 0; i < benchmarkRuns; i++) {
 
-            List<Location> testList = new ArrayList<>(originalList);
+            List<Location> testList =
+                    new ArrayList<>(originalList);
 
-            long startTime = System.nanoTime();
+            long start = System.nanoTime();
 
             sorter.sort(testList);
 
-            long endTime = System.nanoTime();
+            long end = System.nanoTime();
 
-            totalTime += (endTime - startTime);
+            totalTime += (end - start);
         }
 
-        return totalTime / (double) runs;
+        return (double) totalTime / benchmarkRuns;
     }
 }
