@@ -16,7 +16,6 @@ import java.util.Objects;
 
 public class GraphService {
 
-    /** Prints Task B cases 1–4 (Dijkstra core). */
     public static void runTaskB(Graph graph,
                                 List<Location> datasetA,
                                 List<Location> datasetB,
@@ -25,7 +24,6 @@ public class GraphService {
         runTaskB(graph, datasetA, datasetB, datasetC, false);
     }
 
-    /** Same as {@link #runTaskB(Graph, List, List, List)}; with {@code benchmark}, prints Case 2 timing compare ({@code Main --bench}). */
     public static void runTaskB(Graph graph,
                                 List<Location> datasetA,
                                 List<Location> datasetB,
@@ -35,7 +33,6 @@ public class GraphService {
         runTaskBBody(graph, datasetA, datasetB, datasetC, benchmark);
     }
 
-    /** Prints one route in the same style as the Task&nbsp;B case blocks (used for console route lookup). */
     public static void printPathQueryResult(Graph graph,
                                             String title,
                                             ShortestPathResult outcome) {
@@ -90,13 +87,7 @@ public class GraphService {
                 "==============================================================================\n");
     }
 
-    /**
-     * Same topology as {@code paths.csv}, but every edge is set to {@code 1.0} in memory — no CSV edit.
-     * Compares hop-minimising BFS (ignoring real CSV weights) with Dijkstra on that unit-weight graph for Case&nbsp;2
-     * (A1→A10). For coursework discussion: under uniform weights, min hops ≡ min summed weight.
-     *
-     * <p>CLI: {@code java … Main --unit-weight-compare}
-     */
+    // --unit-weight-compare
     public static void printCase2UnitWeightVersusHopBfs(Graph graph, List<Location> datasetA) {
 
         List<Location> topA = top10(sortedCopy(datasetA));
@@ -173,7 +164,6 @@ public class GraphService {
 
     }
 
-    /** Mean timings and counters on the {@code w=1} copy; plain sentences (no monospace table). */
     private static void printUnitWeightRoughStats(Graph unitGraph,
 
                                                  String start,
@@ -287,12 +277,7 @@ public class GraphService {
 
     }
 
-    /**
-     * Weighted shortest concatenation {@code start → w₁ → … → wₖ → goal} where each consecutive pair is
-     * optimized by Dijkstra. Empty intermediate list ⇒ ordinary {@code start → goal}.
-     *
-     * <p>Unrecognised identifiers (missing from {@code paths.csv}) yield an unreachable result.
-     */
+    // chain dijkstra legs: start -> via... -> goal
     public static ShortestPathResult shortestPathViaWaypoints(Graph graph,
 
                                                               String start,
@@ -388,7 +373,7 @@ public class GraphService {
 
     }
 
-    /** Case 2 only — Dijkstra vs bidirectional Dijkstra ({@code Main --bench}). */
+    // --bench, case 2 only
     private static void printAlgorithmBenchmark(Graph graph,
                                                 ShortestPathResult weightedTruth,
                                                 String start,

@@ -14,9 +14,7 @@ public class Graph {
 
     private final Map<String, List<Edge>> adjacency = new HashMap<>();
 
-    /**
-     * Undirected weighted edge: adds both directions to the adjacency list.
-     */
+    // undirected edge
     public void addUndirectedEdge(String from, String to, double weight) {
         adjacency.computeIfAbsent(from, k -> new ArrayList<>())
                 .add(new Edge(to, weight));
@@ -40,9 +38,6 @@ public class Graph {
         return adjacency.keySet();
     }
 
-    /**
-     * One entry per unordered pair (deduplicated via canonical key).
-     */
     public List<UndirectedStem> distinctEdges() {
 
         List<UndirectedStem> out = new ArrayList<>();
@@ -70,10 +65,7 @@ public class Graph {
 
     }
 
-    /**
-     * Same vertices and edges as {@code source}, every undirected stem assigned {@code uniformWeight}.
-     * Useful for “all edges equal cost” sanity checks (e.g. compare hop‑BFS vs Dijkstra with w≡1).
-     */
+    // copy graph, all edges same weight
     public static Graph copyWithUniformEdgeWeight(Graph source, double uniformWeight) {
 
         Graph copy = new Graph();

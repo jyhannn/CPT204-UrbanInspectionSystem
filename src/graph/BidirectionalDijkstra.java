@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.PriorityQueue;
 
-/** Bidirectional Dijkstra for undirected/non-negative graphs with frontier pruning. */
 public final class BidirectionalDijkstra {
 
     private BidirectionalDijkstra() {

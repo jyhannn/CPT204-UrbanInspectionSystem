@@ -27,10 +27,6 @@ import util.PathQueryTokens;
 
 import java.util.List;
 
-/**
- * Window for choosing start, end, and optional stops; each section of the route uses weighted shortest paths (same rules
- * as Task B cases 3 and 4).
- */
 public final class PathQueryFrame extends JFrame {
 
     private static final Font MONO = new Font(Font.MONOSPACED, Font.PLAIN, 13);

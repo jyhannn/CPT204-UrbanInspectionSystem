@@ -57,7 +57,6 @@ public class Main {
 
     }
 
-    /** True when {@code args} contains this flag (ignore case). */
     private static boolean opt(String[] args, String flag) {
 
         for (String t : args) {
