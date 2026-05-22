@@ -4,6 +4,9 @@ out/
 !**/src/test/**/out/
 .kotlin
 
+### Report assets (local only) ###
+figures/
+
 ### Eclipse ###
 .apt_generated
 .classpath
