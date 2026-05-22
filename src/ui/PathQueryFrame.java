@@ -14,7 +14,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -22,15 +21,15 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.GraphicsEnvironment;
-import java.util.ArrayList;
+import util.PathQueryTokens;
+
 import java.util.List;
 
 /**
- * Ad hoc shortest-path query: weighted Dijkstra legs joined in fixed waypoint order (same semantics as Task B
- * Case&nbsp;3/4). Optional schematic preview runs heavy layout off the EDT to avoid freezing this window.
+ * Window for choosing start, end, and optional stops; each section of the route uses weighted shortest paths (same rules
+ * as Task B cases 3 and 4).
  */
 public final class PathQueryFrame extends JFrame {
 
@@ -47,10 +46,6 @@ public final class PathQueryFrame extends JFrame {
     private final JTextArea resultArea;
 
     private final JButton computeButton;
-
-    private final JButton previewButton;
-
-    private ShortestPathResult lastResult;
 
     private PathQueryFrame(Graph graph) {
 
@@ -75,10 +70,6 @@ public final class PathQueryFrame extends JFrame {
         this.resultArea.setFont(MONO);
 
         this.computeButton = new JButton("Compute path");
-
-        this.previewButton = new JButton("Preview schematic…");
-
-        this.previewButton.setEnabled(false);
 
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
@@ -106,8 +97,6 @@ public final class PathQueryFrame extends JFrame {
         add(buttons, BorderLayout.SOUTH);
 
         computeButton.addActionListener(event -> runCompute());
-
-        previewButton.addActionListener(event -> runPreview());
 
     }
 
@@ -214,15 +203,13 @@ public final class PathQueryFrame extends JFrame {
 
     private JPanel buildButtonRow() {
 
-        JPanel row = new JPanel(new GridLayout(1, 2, 8, 0));
+        JPanel row = new JPanel();
 
         Color bg = new Color(252, 253, 255);
 
         row.setBackground(bg);
 
         row.add(computeButton);
-
-        row.add(previewButton);
 
         return row;
 
@@ -245,9 +232,9 @@ public final class PathQueryFrame extends JFrame {
 
         }
 
-        List<String> waypoints = parseWaypointTokens(waypointArea.getText());
+        List<String> waypoints = PathQueryTokens.parseWaypointTokens(waypointArea.getText());
 
-        String validation = validateExistence(graph, from.trim(), to.trim(), waypoints);
+        String validation = PathQueryTokens.validateChain(graph, from.trim(), to.trim(), waypoints);
 
         if (validation != null) {
 
@@ -256,10 +243,6 @@ public final class PathQueryFrame extends JFrame {
                     JOptionPane.WARNING_MESSAGE);
 
             resultArea.setText(validation);
-
-            lastResult = null;
-
-            previewButton.setEnabled(false);
 
             return;
 
@@ -273,11 +256,7 @@ public final class PathQueryFrame extends JFrame {
 
                 waypoints);
 
-        lastResult = outcome;
-
         if (!outcome.isReachable()) {
-
-            previewButton.setEnabled(false);
 
             StringBuilder sb = new StringBuilder();
 
@@ -311,8 +290,6 @@ public final class PathQueryFrame extends JFrame {
 
         }
 
-        previewButton.setEnabled(true);
-
         renderResult(outcome);
 
     }
@@ -339,160 +316,6 @@ public final class PathQueryFrame extends JFrame {
     private static String formatCost(double total) {
 
         return String.format(java.util.Locale.ROOT, "%.6f", total);
-
-    }
-
-    private void runPreview() {
-
-        if ((lastResult == null) || (!lastResult.isReachable())) {
-
-            JOptionPane.showMessageDialog(this,
-
-                    "Compute a reachable route before opening the schematic.", "Nothing to preview",
-
-                    JOptionPane.WARNING_MESSAGE);
-
-            return;
-
-        }
-
-        if (GraphicsEnvironment.isHeadless()) {
-
-            JOptionPane.showMessageDialog(this,
-
-                    "Swing preview requires a desktop JVM.", "Headless",
-
-                    JOptionPane.WARNING_MESSAGE);
-
-            return;
-
-        }
-
-        final ShortestPathResult snapshot = lastResult;
-
-        computeButton.setEnabled(false);
-
-        previewButton.setEnabled(false);
-
-        SwingWorker<GraphService.PreparedRoutePreview, Void> worker = new SwingWorker<>() {
-
-            @Override
-            protected GraphService.PreparedRoutePreview doInBackground() {
-
-                return GraphService.prepareQueryRoutePreview(graph, snapshot);
-
-            }
-
-            @Override
-            protected void done() {
-
-                computeButton.setEnabled(true);
-
-                previewButton.setEnabled(true);
-
-                try {
-
-                    GraphService.PreparedRoutePreview pack = get();
-
-                    if (pack == null) {
-
-                        JOptionPane.showMessageDialog(PathQueryFrame.this,
-
-                                "Preview data is unavailable (route not reachable).", "Preview failed",
-
-                                JOptionPane.ERROR_MESSAGE);
-
-                        return;
-
-                    }
-
-                    GraphService.showPreparedRoutePreview(pack);
-
-                } catch (Exception ex) {
-
-                    JOptionPane.showMessageDialog(PathQueryFrame.this,
-
-                            "Preview failed: " + ex.getMessage(),
-                            "Layout error",
-
-                            JOptionPane.ERROR_MESSAGE);
-
-                }
-
-            }
-
-        };
-
-        worker.execute();
-
-    }
-
-    /** @return {@code null} when every id exists in {@code paths.csv} topology */
-    private static String validateExistence(Graph g, String origin, String target, List<String> waypoints) {
-
-        List<String> chain = new ArrayList<>();
-
-        chain.add(origin);
-
-        chain.addAll(waypoints);
-
-        chain.add(target);
-
-        List<String> missing = new ArrayList<>();
-
-        for (String key : chain) {
-
-            if (key.isEmpty() || !g.hasVertex(key)) {
-
-                missing.add(key.isEmpty() ? "(empty)" : key);
-
-            }
-
-        }
-
-        if (missing.isEmpty()) {
-
-            return null;
-
-        }
-
-        return "These identifiers are absent from paths.csv topology: " + String.join(", ", missing);
-
-    }
-
-    private static List<String> parseWaypointTokens(String blob) {
-
-        List<String> out = new ArrayList<>();
-
-        if (blob == null || blob.isBlank()) {
-
-            return out;
-
-        }
-
-        String[] chunks = blob.split("[,;\n\r]+");
-
-        for (String raw : chunks) {
-
-            if (raw == null) {
-
-                continue;
-
-            }
-
-            String trimmed = raw.trim();
-
-            if (trimmed.isEmpty()) {
-
-                continue;
-
-            }
-
-            out.add(trimmed);
-
-        }
-
-        return out;
 
     }
 

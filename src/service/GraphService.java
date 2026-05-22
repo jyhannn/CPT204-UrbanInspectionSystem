@@ -1,53 +1,54 @@
 package service;
 
-import graph.AStar;
 import graph.BidirectionalDijkstra;
 import graph.Dijkstra;
 import graph.Graph;
 import graph.SearchMetrics;
 import graph.ShortestPathResult;
 import graph.UnweightedBreadthFirstSearch;
-import graph.layout.PlanarPoint;
-import graph.layout.SyntheticLayout;
-import graph.layout.WeightedForceDirectedLayout;
 import model.Location;
 import sort.QuickSortMiddlePivot;
 import sort.Sorter;
-import ui.GraphOutcomeLauncher;
-import ui.GraphOutcomePanel;
 
-import java.awt.GraphicsEnvironment;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.function.Consumer;
 
 public class GraphService {
 
-    /** Back-compat: sorting + shortest paths without extra demos. */
+    /** Prints Task B cases 1–4 (Dijkstra core). */
     public static void runTaskB(Graph graph,
                                 List<Location> datasetA,
                                 List<Location> datasetB,
                                 List<Location> datasetC) {
 
-        runTaskB(graph, datasetA, datasetB, datasetC, false, false);
+        runTaskB(graph, datasetA, datasetB, datasetC, false);
     }
 
-    /**
-     * Task B with optional Swing preview and benchmarking.
-     *
-     * @param openVisualization {@code Main --visual} — subgraph seeded from {@link SyntheticLayout} then refined
-     *                          by {@link WeightedForceDirectedLayout} (edge-length targets ∝ CSV weights).
-     * @param benchmark         {@code --bench}
-     */
+    /** Same as {@link #runTaskB(Graph, List, List, List)}; with {@code benchmark}, prints Case 2 timing compare ({@code Main --bench}). */
     public static void runTaskB(Graph graph,
                                 List<Location> datasetA,
                                 List<Location> datasetB,
                                 List<Location> datasetC,
-                                boolean openVisualization,
                                 boolean benchmark) {
+
+        runTaskBBody(graph, datasetA, datasetB, datasetC, benchmark);
+    }
+
+    /** Prints one route in the same style as the Task&nbsp;B case blocks (used for console route lookup). */
+    public static void printPathQueryResult(Graph graph,
+                                            String title,
+                                            ShortestPathResult outcome) {
+
+        printCase(graph, title, outcome);
+
+    }
+
+    private static void runTaskBBody(Graph graph,
+                                     List<Location> datasetA,
+                                     List<Location> datasetB,
+                                     List<Location> datasetC,
+                                     boolean benchmark) {
 
         List<Location> topA = top10(sortedCopy(datasetA));
 
@@ -55,15 +56,15 @@ public class GraphService {
 
         List<Location> topC = top10(sortedCopy(datasetC));
 
-        System.out.println(
-                "\n==================== Task B: Shortest Paths (Dijkstra core) ====================");
-
         String a1 = idAt(topA, 0);
         String a10 = idAt(topA, 9);
         String b1 = idAt(topB, 0);
         String b5 = idAt(topB, 4);
         String c1 = idAt(topC, 0);
         String c5 = idAt(topC, 4);
+
+        System.out.println(
+                "\n==================== Task B: Shortest Paths (Dijkstra core) ====================");
 
         System.out.println("Selected nodes (indices 1-based within top-10):");
         System.out.println("  A1 = " + a1 + ", A10 = " + a10);
@@ -81,30 +82,209 @@ public class GraphService {
         printCase(graph, "Case 3 — A1 to B1 via B5", caseThree);
         printCase(graph, "Case 4 — A1 to C1 via B5 then C5", caseFour);
 
-        Map<String, PlanarPoint> planar = SyntheticLayout.fromLocationIds(graph);
-
         if (benchmark) {
-            printAlgorithmBenchmark(graph, planar, caseTwo, a1, a10);
-        }
-
-        if (openVisualization) {
-
-            openVisualizationWindow(graph,
-
-                    planar,
-                    a1,
-                    a10,
-                    b1,
-                    b5,
-                    c1,
-                    c5,
-                    caseTwo,
-                    caseThree,
-                    caseFour);
+            printAlgorithmBenchmark(graph, caseTwo, a1, a10);
         }
 
         System.out.println(
                 "==============================================================================\n");
+    }
+
+    /**
+     * Same topology as {@code paths.csv}, but every edge is set to {@code 1.0} in memory — no CSV edit.
+     * Compares hop-minimising BFS (ignoring real CSV weights) with Dijkstra on that unit-weight graph for Case&nbsp;2
+     * (A1→A10). For coursework discussion: under uniform weights, min hops ≡ min summed weight.
+     *
+     * <p>CLI: {@code java … Main --unit-weight-compare}
+     */
+    public static void printCase2UnitWeightVersusHopBfs(Graph graph, List<Location> datasetA) {
+
+        List<Location> topA = top10(sortedCopy(datasetA));
+
+        String a1 = idAt(topA, 0);
+
+        String a10 = idAt(topA, 9);
+
+        System.out.println("\n--- BFS hops vs Dijkstra on w=1 graph ---");
+
+        System.out.println("Graph: in-memory copy, every edge weight 1. Same edges as paths.csv.");
+
+        System.out.println("Endpoints: " + a1 + " → " + a10 + " (Task B Case 2).");
+
+        System.out.println();
+
+        Graph unitWeights = Graph.copyWithUniformEdgeWeight(graph, 1.0);
+
+        ShortestPathResult hopResult =
+                UnweightedBreadthFirstSearch.shortestPathByHopCount(unitWeights, a1, a10, null);
+
+        ShortestPathResult unitDijkstra = Dijkstra.shortestPath(unitWeights, a1, a10);
+
+        System.out.println("(A) BFS: pick the route that crosses the smallest number of edges (fewest hops).");
+
+        if (!hopResult.isReachable()) {
+
+            System.out.println("  no path");
+
+        } else {
+
+            List<String> hopNodes = hopResult.getNodes();
+
+            int hopEdges = hopNodes.size() - 1;
+
+            System.out.println("  path: " + String.join(" -> ", hopNodes));
+
+            System.out.printf("  how many hops: %d  (printed cost field: %.6f)%n", hopEdges, hopResult.getTotalCost());
+
+        }
+
+        System.out.println();
+
+        System.out.println("(B) Dijkstra on the copy where every edge costs 1:");
+        System.out.println("    lowest sum of edge costs here is the same thing as \"fewest hops\".");
+
+        if (!unitDijkstra.isReachable()) {
+
+            System.out.println("  no path");
+
+        } else {
+
+            List<String> dijNodes = unitDijkstra.getNodes();
+
+            int dijEdges = dijNodes.size() - 1;
+
+            System.out.println("  path: " + String.join(" -> ", dijNodes));
+
+            System.out.printf("  total %.6f  (%d edges)%n",
+
+                    unitDijkstra.getTotalCost(), dijEdges);
+
+        }
+
+        System.out.println();
+
+        if (hopResult.isReachable() && unitDijkstra.isReachable()) {
+
+            printUnitWeightRoughStats(unitWeights, a1, a10);
+
+        }
+
+        System.out.println();
+
+    }
+
+    /** Mean timings and counters on the {@code w=1} copy; plain sentences (no monospace table). */
+    private static void printUnitWeightRoughStats(Graph unitGraph,
+
+                                                 String start,
+
+                                                  String goal) {
+
+        final int warmup = 12;
+
+        final int samples = 40;
+
+        for (int i = 0; i < warmup; i++) {
+
+            UnweightedBreadthFirstSearch.shortestPathByHopCount(unitGraph, start, goal, null);
+
+            Dijkstra.shortestPath(unitGraph, start, goal, null);
+
+        }
+
+        long sumNanosBfs = 0;
+
+        long sumNanosDij = 0;
+
+        long sumBfsPush = 0;
+
+        long sumBfsPop = 0;
+
+        long sumBfsRelax = 0;
+
+        long sumDijPush = 0;
+
+        long sumDijPop = 0;
+
+        long sumDijRelax = 0;
+
+        for (int i = 0; i < samples; i++) {
+
+            SearchMetrics mb = new SearchMetrics();
+
+            UnweightedBreadthFirstSearch.shortestPathByHopCount(unitGraph, start, goal, mb);
+
+            sumNanosBfs += mb.elapsedNanosAlgorithm;
+
+            sumBfsPush += mb.heapInsertions;
+
+            sumBfsPop += mb.priorityQueuePolls;
+
+            sumBfsRelax += mb.relaxAttempts;
+
+            SearchMetrics md = new SearchMetrics();
+
+            Dijkstra.shortestPath(unitGraph, start, goal, md);
+
+            sumNanosDij += md.elapsedNanosAlgorithm;
+
+            sumDijPush += md.heapInsertions;
+
+            sumDijPop += md.priorityQueuePolls;
+
+            sumDijRelax += md.relaxAttempts;
+
+        }
+
+        double n = samples;
+
+        double avgUsBfs = sumNanosBfs / n / 1_000.0;
+
+        double avgUsDij = sumNanosDij / n / 1_000.0;
+
+        double eBfs = sumBfsPush / n;
+
+        double eDij = sumDijPush / n;
+
+        double dBfs = sumBfsPop / n;
+
+        double dDij = sumDijPop / n;
+
+        double rBfs = sumBfsRelax / n;
+
+        double rDij = sumDijRelax / n;
+
+        System.out.println("(C) " + warmup + " warmup, " + samples + " timed runs.");
+
+        double timeRatio = avgUsDij > 1e-9 ? avgUsBfs / avgUsDij : 0.0;
+
+        System.out.printf(
+                "Mean time %.2f us vs %.2f us (ratio BFS/Dijk %.3f).%n",
+
+                avgUsBfs,
+
+                avgUsDij,
+
+                timeRatio);
+
+        System.out.printf(
+                "Workload per run (enqueue / dequeue / relax): "
+                        + "BFS %.0f / %.0f / %.0f; Dijkstra %.0f / %.0f / %.0f.%n",
+
+                eBfs,
+
+                dBfs,
+
+                rBfs,
+
+                eDij,
+
+                dDij,
+
+                rDij);
+
+        System.out.println("(enqueue - heapInsertions, dequeue - priorityQueuePolls, relax - relaxAttempts.)");
+
     }
 
     /**
@@ -174,32 +354,6 @@ public class GraphService {
 
     }
 
-    /**
-     * Schematic subgraph preview ({@link WeightedForceDirectedLayout}) — same pipeline as Task B.
-     *
-     * <p>No‑op under a headless JVM or when {@code result} is unreachable.
-     */
-    public static void openQueryRouteVisualization(Graph graph, ShortestPathResult result) {
-
-        if ((result == null) || (!result.isReachable())) {
-
-            return;
-
-        }
-
-        if (GraphicsEnvironment.isHeadless()) {
-
-            System.out.println(
-                    "(Route preview skipped — headless JVM. Run locally with GUI to enable Swing window.)");
-
-            return;
-
-        }
-
-        showPreparedRoutePreview(prepareQueryRoutePreview(graph, result));
-
-    }
-
     private static List<String> normalizeWaypoints(List<String> tokens) {
 
         List<String> out = new ArrayList<>();
@@ -234,183 +388,8 @@ public class GraphService {
 
     }
 
-    private static void revealGraphVisualization(Graph fullGraph,
-
-                                                 Map<String, PlanarPoint> planar,
-
-                                                 List<String> pinnedSeedVertices,
-
-                                                 List<List<String>> overlays,
-
-                                                 List<String> legends,
-
-                                                 Map<String, String> captions,
-
-                                                 String frameTitle,
-
-                                                 String bannerHtmlOrNull) {
-
-        if (GraphicsEnvironment.isHeadless()) {
-
-            System.out.println(
-                    "(Visualization skipped — headless JVM. Run locally with GUI to enable Swing window.)");
-
-            return;
-
-        }
-
-        if (overlays.isEmpty()) {
-
-            System.out.println("(Visualization skipped — no reachable overlays.)");
-
-            return;
-
-        }
-
-        NeighbourhoodLayoutArtifacts physical =
-                computeNeighbourhoodLayout(fullGraph,
-
-                        planar,
-
-                        pinnedSeedVertices,
-
-                        overlays);
-
-        GraphOutcomePanel panel =
-                new GraphOutcomePanel(physical.preview(),
-
-                        physical.layoutProjected(),
-                        overlays,
-                        captions,
-
-                        legends);
-
-        GraphOutcomeLauncher.show(panel,
-
-                frameTitle,
-                bannerHtmlOrNull);
-
-    }
-
-    /** Heavy graph layout pass — callable off the EDT. */
-    private record NeighbourhoodLayoutArtifacts(Graph preview, Map<String, PlanarPoint> layoutProjected) {}
-
-    private static NeighbourhoodLayoutArtifacts computeNeighbourhoodLayout(Graph fullGraph,
-
-                                                                           Map<String, PlanarPoint> planar,
-
-                                                                           List<String> pinnedSeedVertices,
-
-                                                                           List<List<String>> overlays) {
-
-        List<String> seeds = new ArrayList<>(pinnedSeedVertices);
-
-        for (List<String> path : overlays) {
-
-            seeds.addAll(path);
-
-        }
-
-        Graph preview =
-                GraphOutcomePanel.extractNeighbourhood(fullGraph, seeds, 1, 480);
-
-        Map<String, PlanarPoint> lattice =
-                GraphOutcomePanel.filterLayout(preview, planar);
-
-        System.out.println("  Computing weighted force-directed layout… (may take ~3–18s)");
-
-        Map<String, PlanarPoint> refined =
-                WeightedForceDirectedLayout.arrange(preview, lattice, 280);
-
-        return new NeighbourhoodLayoutArtifacts(preview, refined);
-
-    }
-
-    /**
-     * Packaged subgraph + layout for schematic preview (no Swing yet) — invoke from {@link javax.swing.SwingWorker}.
-     *
-     * @return {@code null} when {@code outcome} is missing or unreachable
-     */
-    public static PreparedRoutePreview prepareQueryRoutePreview(Graph graph, ShortestPathResult outcome) {
-
-        if ((outcome == null) || (!outcome.isReachable())) {
-
-            return null;
-
-        }
-
-        Map<String, PlanarPoint> planar = SyntheticLayout.fromLocationIds(graph);
-
-        ArrayList<List<String>> overlays = new ArrayList<>();
-
-        overlays.add(new ArrayList<>(outcome.getNodes()));
-
-        NeighbourhoodLayoutArtifacts physical =
-                computeNeighbourhoodLayout(graph,
-
-                        planar,
-                        new ArrayList<>(outcome.getNodes()),
-                        overlays);
-
-        List<String> legends =
-                List.of("Query route (weighted, shortest under fixed waypoint order)");
-
-        Map<String, String> emptyCaptions = Map.of();
-
-        return new PreparedRoutePreview(physical.preview(),
-
-                physical.layoutProjected(),
-                overlays,
-                legends,
-
-                emptyCaptions,
-
-                "Custom route — schematic preview",
-                GraphOutcomeLauncher.QUERY_ROUTE_BANNER_HTML);
-
-    }
-
-    public record PreparedRoutePreview(Graph subgraph,
-
-                                       Map<String, PlanarPoint> layoutProjected,
-                                       List<List<String>> overlays,
-                                       List<String> legends,
-
-                                       Map<String, String> roleCaptions,
-                                       String frameTitle,
-                                       String bannerHtmlOrNull) {}
-
-    /** Must run on the Swing EDT. */
-    public static void showPreparedRoutePreview(PreparedRoutePreview preview) {
-
-        if (preview == null) {
-
-            return;
-
-        }
-
-        GraphOutcomePanel panel =
-                new GraphOutcomePanel(preview.subgraph(),
-
-                        preview.layoutProjected(),
-                        preview.overlays(),
-
-                        preview.roleCaptions(),
-
-                        preview.legends());
-
-        GraphOutcomeLauncher.show(panel,
-
-                preview.frameTitle(),
-
-                preview.bannerHtmlOrNull());
-
-    }
-
-    /** Case 2 only — produces numbers for §2.5 tables. */
+    /** Case 2 only — Dijkstra vs bidirectional Dijkstra ({@code Main --bench}). */
     private static void printAlgorithmBenchmark(Graph graph,
-                                                Map<String, PlanarPoint> coords,
-
                                                 ShortestPathResult weightedTruth,
                                                 String start,
                                                 String goal) {
@@ -419,13 +398,11 @@ public class GraphService {
 
         if (!weightedTruth.isReachable()) {
             System.out.println("  Skipped — target unreachable.");
-
             System.out.println();
             return;
         }
 
         final int warmup = 12;
-
         final int samples = 40;
 
         summarizeRuns("Dijkstra (baseline)", warmup, samples,
@@ -434,59 +411,39 @@ public class GraphService {
         summarizeRuns("Bidirectional Dijkstra", warmup, samples,
                 metrics -> BidirectionalDijkstra.shortestPath(graph, start, goal, metrics));
 
-        summarizeRuns("A* + scaled Euclidean h", warmup, samples,
-                metrics -> AStar.shortestPath(graph, start, goal, coords, metrics));
-
-        SearchMetrics hopMetrics = new SearchMetrics();
-
-        ShortestPathResult hopPath =
-                UnweightedBreadthFirstSearch.shortestPathByHopCount(graph, start, goal, hopMetrics);
-
-        System.out.printf(
-                "  BFS-hop path length (CSV weights ignored) = %.4f%n",
-                hopPath.isReachable() ? hopPath.getTotalCost() : Double.NaN);
-
         System.out.printf(
                 "  Weighted shortest distance reference = %.6f%n%n",
-
                 weightedTruth.getTotalCost());
     }
 
-    private static void summarizeRuns(String label,
+    @FunctionalInterface
+    private interface MetricsJob {
 
+        void run(SearchMetrics metrics);
+
+    }
+
+    private static void summarizeRuns(String label,
                                       int warmup,
                                       int samples,
-
-                                      Consumer<SearchMetrics> job) {
+                                      MetricsJob job) {
 
         for (int i = 0; i < warmup; i++) {
-
             SearchMetrics discard = new SearchMetrics();
-
-            job.accept(discard);
-
+            job.run(discard);
         }
 
         long sumNanos = 0;
-
         long inserts = 0;
-
         long polls = 0;
-
         long relax = 0;
 
         for (int i = 0; i < samples; i++) {
-
             SearchMetrics metrics = new SearchMetrics();
-
-            job.accept(metrics);
-
+            job.run(metrics);
             sumNanos += metrics.elapsedNanosAlgorithm;
-
             inserts += metrics.heapInsertions;
-
             polls += metrics.priorityQueuePolls;
-
             relax += metrics.relaxAttempts;
         }
 
@@ -494,106 +451,11 @@ public class GraphService {
 
         System.out.printf(
                 "  %-30s avg %9.3f μs | heap push %6.1f poll %8.2f relax %8.1f%n",
-
                 label,
                 sumNanos / denom / 1_000.0,
-
                 inserts / denom,
-
                 polls / denom,
-
                 relax / denom);
-
-    }
-
-    private static void openVisualizationWindow(Graph fullGraph,
-
-                                                Map<String, PlanarPoint> planar,
-
-                                                String a1,
-                                                String a10,
-
-                                                String b1,
-                                                String b5,
-
-                                                String c1,
-                                                String c5,
-
-                                                ShortestPathResult caseTwo,
-                                                ShortestPathResult caseThree,
-                                                ShortestPathResult caseFour) {
-
-        List<List<String>> layers = new ArrayList<>();
-
-        List<String> legends = new ArrayList<>();
-
-        if (caseTwo.isReachable()) {
-            layers.add(new ArrayList<>(caseTwo.getNodes()));
-            legends.add("Case 2 — A1 to A10 (weighted)");
-        }
-
-        if (caseThree.isReachable()) {
-
-            layers.add(new ArrayList<>(caseThree.getNodes()));
-
-            legends.add("Case 3 — A1 to B1 via B5");
-
-        }
-
-        if (caseFour.isReachable()) {
-
-            layers.add(new ArrayList<>(caseFour.getNodes()));
-
-            legends.add("Case 4 — A1 to C1 via B5 then C5");
-
-        }
-
-        if (layers.isEmpty()) {
-
-            System.out.println("(Visualization skipped — no reachable overlays.)");
-
-            return;
-
-        }
-
-        System.out.println(
-                "  Note: the graph image is schematic only — paths.csv has no coordinates; "
-                        + "node positions separate routes visually. Optimality uses summed edge weights "
-                        + "(see Total cost for each Case in the console).");
-
-        System.out.println(
-                "  Layout: SyntheticLayout planar seed (ID-derived grid on the subgraph) "
-                        + "→ weighted springs + pairwise repulsion (target edge lengths ∝ CSV weights).");
-
-        Map<String, String> captions = new LinkedHashMap<>();
-
-        captions.put(a1, "A1");
-
-        captions.put(a10, "A10");
-
-        captions.put(b1, "B1");
-
-        captions.put(b5, "B5");
-
-        captions.put(c1, "C1");
-
-        captions.put(c5, "C5");
-
-        List<String> anchors = List.of(a1, a10, b1, b5, c1, c5);
-
-        revealGraphVisualization(fullGraph,
-
-                planar,
-                new ArrayList<>(anchors),
-                layers,
-                legends,
-
-                captions,
-
-                "Task B — SyntheticLayout + weighted springs",
-
-                null);
-
     }
 
     private static ShortestPathResult queryCase1(Graph graph, String node) {

@@ -1,20 +1,22 @@
-import ui.PathQueryFrame;
 import graph.Graph;
+import graph.ShortestPathResult;
 import model.Location;
 import service.GraphService;
 import service.SortingService;
+import ui.PathQueryFrame;
 import util.CSVReader;
+import util.PathQueryTokens;
 import sort.QuickSortLastPivot;
 import sort.QuickSortMiddlePivot;
 import sort.Sorter;
 
 import java.util.List;
+import java.util.Scanner;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        // Load datasets
         List<Location> datasetA =
                 CSVReader.readCandidates("data/candidates_A.csv");
 
@@ -26,23 +28,28 @@ public class Main {
 
         Graph roadNetwork = CSVReader.readPaths("data/paths.csv");
 
-        // Pivot strategies (experimental variables)
         Sorter lastPivot = new QuickSortLastPivot();
         Sorter middlePivot = new QuickSortMiddlePivot();
 
-        // Run experiments (controlled comparison)
         runExperiment("Dataset A", datasetA, lastPivot, middlePivot);
         runExperiment("Dataset B", datasetB, lastPivot, middlePivot);
         runExperiment("Dataset C", datasetC, lastPivot, middlePivot);
 
-        GraphService.runTaskB(roadNetwork,
-                datasetA,
-                datasetB,
-                datasetC,
-                visualFlag(args),
-                fancyBenchmarkFlag(args));
+        GraphService.runTaskB(roadNetwork, datasetA, datasetB, datasetC, opt(args, "--bench"));
 
-        if (queryUiFlag(args)) {
+        if (opt(args, "--unit-weight-compare")) {
+
+            GraphService.printCase2UnitWeightVersusHopBfs(roadNetwork, datasetA);
+
+        }
+
+        if (opt(args, "--console-query")) {
+
+            interactiveRoutes(roadNetwork);
+
+        }
+
+        if (opt(args, "--query")) {
 
             PathQueryFrame.launch(roadNetwork);
 
@@ -50,27 +57,12 @@ public class Main {
 
     }
 
-    private static boolean visualFlag(String[] cli) {
+    /** True when {@code args} contains this flag (ignore case). */
+    private static boolean opt(String[] args, String flag) {
 
-        for (String token : cli) {
+        for (String t : args) {
 
-            if ("--visual".equalsIgnoreCase(token)) {
-
-                return true;
-
-            }
-
-        }
-
-        return false;
-
-    }
-
-    private static boolean fancyBenchmarkFlag(String[] cli) {
-
-        for (String token : cli) {
-
-            if ("--bench".equalsIgnoreCase(token)) {
+            if (flag.equalsIgnoreCase(t)) {
 
                 return true;
 
@@ -82,19 +74,72 @@ public class Main {
 
     }
 
-    private static boolean queryUiFlag(String[] cli) {
+    private static void interactiveRoutes(Graph graph) {
 
-        for (String token : cli) {
+        System.out.println();
+        System.out.println("Type location IDs from paths.csv. Leave \"From\" empty to quit.");
+        System.out.println("Stops in between: commas, semicolons, or new lines — order is the order you visit them.");
+        System.out.println();
 
-            if ("--query".equalsIgnoreCase(token)) {
+        Scanner scanner = new Scanner(System.in);
 
-                return true;
+        while (true) {
+
+            System.out.print("From: ");
+
+            String fromLine = scanner.hasNextLine() ? scanner.nextLine() : "";
+
+            if (fromLine == null || fromLine.isBlank()) {
+
+                break;
 
             }
 
+            System.out.print("To:   ");
+
+            String toLine = scanner.hasNextLine() ? scanner.nextLine() : "";
+
+            if (toLine == null || toLine.isBlank()) {
+
+                System.err.println("(No destination — skipped.)");
+
+                continue;
+
+            }
+
+            System.out.print("Via:  ");
+
+            String viaLine = scanner.hasNextLine() ? scanner.nextLine() : "";
+
+            List<String> via = PathQueryTokens.parseWaypointTokens(viaLine == null ? "" : viaLine);
+
+            printRouteResult(graph, fromLine, toLine, via);
+
         }
 
-        return false;
+    }
+
+    private static void printRouteResult(Graph graph,
+                                         String from,
+                                         String to,
+                                         List<String> via) {
+
+        String validation = PathQueryTokens.validateChain(graph, from.trim(), to.trim(), via);
+
+        if (validation != null) {
+
+            System.out.println(validation);
+
+            System.out.println();
+
+            return;
+
+        }
+
+        ShortestPathResult outcome =
+                GraphService.shortestPathViaWaypoints(graph, from.trim(), to.trim(), via);
+
+        GraphService.printPathQueryResult(graph, "Shortest path", outcome);
 
     }
 
@@ -103,7 +148,6 @@ public class Main {
                                       Sorter lastPivot,
                                       Sorter middlePivot) {
 
-        // Run service with both pivot strategies
         SortingService.processDatasetWithPivotComparison(
                 datasetName,
                 dataset,
