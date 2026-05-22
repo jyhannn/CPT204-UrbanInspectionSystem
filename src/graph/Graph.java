@@ -41,7 +41,7 @@ public class Graph {
     }
 
     /**
-     * One entry per unordered pair (deduplicated via canonical key). Useful for visualization.
+     * One entry per unordered pair (deduplicated via canonical key).
      */
     public List<UndirectedStem> distinctEdges() {
 
@@ -67,6 +67,24 @@ public class Graph {
         }
 
         return out;
+
+    }
+
+    /**
+     * Same vertices and edges as {@code source}, every undirected stem assigned {@code uniformWeight}.
+     * Useful for “all edges equal cost” sanity checks (e.g. compare hop‑BFS vs Dijkstra with w≡1).
+     */
+    public static Graph copyWithUniformEdgeWeight(Graph source, double uniformWeight) {
+
+        Graph copy = new Graph();
+
+        for (UndirectedStem stem : source.distinctEdges()) {
+
+            copy.addUndirectedEdge(stem.a, stem.b, uniformWeight);
+
+        }
+
+        return copy;
 
     }
 
