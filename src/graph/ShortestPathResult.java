@@ -4,9 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Holds a reconstructed shortest path and its total cost on a weighted graph.
- */
 public class ShortestPathResult {
 
     private final boolean reachable;

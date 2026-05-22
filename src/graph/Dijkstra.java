@@ -15,10 +15,6 @@ public final class Dijkstra {
     private Dijkstra() {
     }
 
-    /**
-     * Dijkstra's algorithm for non-negative weighted edges.
-     * Time complexity: O((V + E) log V), space: O(V).
-     */
     public static ShortestPathResult shortestPath(Graph graph,
                                                   String start,
                                                   String end) {

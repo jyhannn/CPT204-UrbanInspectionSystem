@@ -5,17 +5,11 @@ import graph.Graph;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Helpers for parsing intermediate stops and checking location IDs against the road graph (Swing UI and command-line entry).
- */
 public final class PathQueryTokens {
 
     private PathQueryTokens() {
     }
 
-    /**
-     * Splits comma / semicolon / newline separated waypoint tokens (same rules as {@code PathQueryFrame}).
-     */
     public static List<String> parseWaypointTokens(String blob) {
 
         List<String> out = new ArrayList<>();
@@ -52,9 +46,6 @@ public final class PathQueryTokens {
 
     }
 
-    /**
-     * @return {@code null} when every identifier exists as a vertex in {@code graph}
-     */
     public static String validateChain(Graph graph, String origin, String target, List<String> waypoints) {
 
         List<String> chain = new ArrayList<>();

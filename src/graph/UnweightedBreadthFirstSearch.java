@@ -9,16 +9,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
 
-/**
- * BFS shortest path counted by hops (uniform edge weights = 1) on existing topology.
- * Used only for analysing the “unweighted graph” scenario in coursework discussion.
- */
 public final class UnweightedBreadthFirstSearch {
 
     private UnweightedBreadthFirstSearch() {
     }
 
-    /** Returns hop count along path ({@link ShortestPathResult#getTotalCost()}) ignoring CSV weights. */
     public static ShortestPathResult shortestPathByHopCount(Graph graph,
 
                                                             String start,
