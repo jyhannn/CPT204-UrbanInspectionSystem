@@ -1,4 +1,4 @@
-import graph.Graph;
+import graph.WeightedGraph;
 import graph.ShortestPathResult;
 import model.Location;
 import service.GraphService;
@@ -26,7 +26,7 @@ public class Main {
         List<Location> datasetC =
                 CSVReader.readCandidates("data/candidates_C.csv");
 
-        Graph roadNetwork = CSVReader.readPaths("data/paths.csv");
+        WeightedGraph<String> roadNetwork = CSVReader.readPaths("data/paths.csv");
 
         Sorter lastPivot = new QuickSortLastPivot();
         Sorter middlePivot = new QuickSortMiddlePivot();
@@ -73,7 +73,7 @@ public class Main {
 
     }
 
-    private static void interactiveRoutes(Graph graph) {
+    private static void interactiveRoutes(WeightedGraph<String> graph) {
 
         System.out.println();
         System.out.println("Type location IDs from paths.csv. Leave \"From\" empty to quit.");
@@ -118,7 +118,7 @@ public class Main {
 
     }
 
-    private static void printRouteResult(Graph graph,
+    private static void printRouteResult(WeightedGraph<String> graph,
                                          String from,
                                          String to,
                                          List<String> via) {

@@ -2,100 +2,37 @@ package graph;
 
 import model.Edge;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
-public class Graph {
+public interface Graph<V> {
 
-    private final Map<String, List<Edge>> adjacency = new HashMap<>();
+    int getSize();
 
-    // undirected edge
-    public void addUndirectedEdge(String from, String to, double weight) {
-        adjacency.computeIfAbsent(from, k -> new ArrayList<>())
-                .add(new Edge(to, weight));
-        adjacency.computeIfAbsent(to, k -> new ArrayList<>())
-                .add(new Edge(from, weight));
+    List<V> getVertices();
+
+    V getVertex(int index);
+
+    int getIndex(V vertex);
+
+    default boolean hasVertex(V vertex) {
+        return getIndex(vertex) >= 0;
     }
 
-    public List<Edge> neighbours(String vertex) {
-        List<Edge> list = adjacency.get(vertex);
-        if (list == null) {
-            return Collections.emptyList();
-        }
-        return list;
-    }
+    List<Integer> getNeighbors(int index);
 
-    public boolean hasVertex(String vertex) {
-        return adjacency.containsKey(vertex);
-    }
+    int getDegree(int vertexIndex);
 
-    public Set<String> vertices() {
-        return adjacency.keySet();
-    }
+    void printEdges();
 
-    public List<UndirectedStem> distinctEdges() {
+    void clear();
 
-        List<UndirectedStem> out = new ArrayList<>();
-        Set<String> keys = new HashSet<>();
+    boolean addVertex(V vertex);
 
-        for (String u : adjacency.keySet()) {
+    boolean addEdge(int u, int v);
 
-            for (Edge e : neighbours(u)) {
+    boolean addEdge(Edge edge);
 
-                String v = e.getTo();
-                String a = u.compareTo(v) <= 0 ? u : v;
-                String b = u.compareTo(v) <= 0 ? v : u;
-                String key = a + "|" + b;
+    UnweightedGraph<V>.SearchTree dfs(int startIndex);
 
-                if (keys.add(key)) {
-
-                    out.add(new UndirectedStem(a, b, e.getWeight()));
-                }
-
-            }
-
-        }
-
-        return out;
-
-    }
-
-    // copy graph, all edges same weight
-    public static Graph copyWithUniformEdgeWeight(Graph source, double uniformWeight) {
-
-        Graph copy = new Graph();
-
-        for (UndirectedStem stem : source.distinctEdges()) {
-
-            copy.addUndirectedEdge(stem.a, stem.b, uniformWeight);
-
-        }
-
-        return copy;
-
-    }
-
-    public static final class UndirectedStem {
-
-        public final String a;
-        public final String b;
-        public final double weight;
-
-        public UndirectedStem(String a, String b, double weight) {
-
-            this.a = a;
-
-            this.b = b;
-
-            this.weight = weight;
-
-        }
-
-    }
-
+    UnweightedGraph<V>.SearchTree bfs(int startIndex);
 }
