@@ -2,19 +2,17 @@ package model;
 
 public class Edge {
 
-    private final String to;
-    private final double weight;
+    public int u;
+    public int v;
 
-    public Edge(String to, double weight) {
-        this.to = to;
-        this.weight = weight;
+    public Edge(int u, int v) {
+        this.u = u;
+        this.v = v;
     }
 
-    public String getTo() {
-        return to;
-    }
-
-    public double getWeight() {
-        return weight;
+    @Override
+    public boolean equals(Object o) {
+        Edge other = (Edge) o;
+        return u == other.u && v == other.v;
     }
 }

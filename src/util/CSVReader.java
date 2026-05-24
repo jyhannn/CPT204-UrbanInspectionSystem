@@ -1,6 +1,6 @@
 package util;
 
-import graph.Graph;
+import graph.WeightedGraph;
 import model.Location;
 
 import java.io.BufferedReader;
@@ -39,10 +39,10 @@ public class CSVReader {
 
         return locations;
     }
-    
-    public static Graph readPaths(String filePath) {
 
-        Graph graph = new Graph();
+    public static WeightedGraph<String> readPaths(String filePath) {
+
+        WeightedGraph<String> graph = new WeightedGraph<>();
 
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
 

@@ -1,6 +1,6 @@
 package ui;
 
-import graph.Graph;
+import graph.WeightedGraph;
 import graph.ShortestPathResult;
 import service.GraphService;
 
@@ -31,7 +31,7 @@ public final class PathQueryFrame extends JFrame {
 
     private static final Font MONO = new Font(Font.MONOSPACED, Font.PLAIN, 13);
 
-    private final Graph graph;
+    private final WeightedGraph<String> graph;
 
     private final JTextField fromField;
 
@@ -43,7 +43,7 @@ public final class PathQueryFrame extends JFrame {
 
     private final JButton computeButton;
 
-    private PathQueryFrame(Graph graph) {
+    private PathQueryFrame(WeightedGraph<String> graph) {
 
         super("Shortest path query");
 
@@ -96,7 +96,7 @@ public final class PathQueryFrame extends JFrame {
 
     }
 
-    public static void launch(Graph graph) {
+    public static void launch(WeightedGraph<String> graph) {
 
         if (GraphicsEnvironment.isHeadless()) {
 
@@ -106,7 +106,7 @@ public final class PathQueryFrame extends JFrame {
 
         }
 
-        Graph g = graph;
+        WeightedGraph<String> g = graph;
 
         SwingUtilities.invokeLater(() -> {
 

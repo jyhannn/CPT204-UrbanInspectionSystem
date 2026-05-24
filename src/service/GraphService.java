@@ -1,11 +1,8 @@
 package service;
 
-import graph.BidirectionalDijkstra;
-import graph.Dijkstra;
-import graph.Graph;
 import graph.SearchMetrics;
 import graph.ShortestPathResult;
-import graph.UnweightedBreadthFirstSearch;
+import graph.WeightedGraph;
 import model.Location;
 import sort.QuickSortMiddlePivot;
 import sort.Sorter;
@@ -16,7 +13,7 @@ import java.util.Objects;
 
 public class GraphService {
 
-    public static void runTaskB(Graph graph,
+    public static void runTaskB(WeightedGraph<String> graph,
                                 List<Location> datasetA,
                                 List<Location> datasetB,
                                 List<Location> datasetC) {
@@ -24,7 +21,7 @@ public class GraphService {
         runTaskB(graph, datasetA, datasetB, datasetC, false);
     }
 
-    public static void runTaskB(Graph graph,
+    public static void runTaskB(WeightedGraph<String> graph,
                                 List<Location> datasetA,
                                 List<Location> datasetB,
                                 List<Location> datasetC,
@@ -33,7 +30,7 @@ public class GraphService {
         runTaskBBody(graph, datasetA, datasetB, datasetC, benchmark);
     }
 
-    public static void printPathQueryResult(Graph graph,
+    public static void printPathQueryResult(WeightedGraph<String> graph,
                                             String title,
                                             ShortestPathResult outcome) {
 
@@ -41,7 +38,7 @@ public class GraphService {
 
     }
 
-    private static void runTaskBBody(Graph graph,
+    private static void runTaskBBody(WeightedGraph<String> graph,
                                      List<Location> datasetA,
                                      List<Location> datasetB,
                                      List<Location> datasetC,
@@ -70,7 +67,7 @@ public class GraphService {
         System.out.println();
 
         ShortestPathResult caseOne = queryCase1(graph, a1);
-        ShortestPathResult caseTwo = Dijkstra.shortestPath(graph, a1, a10);
+        ShortestPathResult caseTwo = graph.shortestPathBetween(a1, a10);
         ShortestPathResult caseThree = queryViaWaypoint(graph, a1, b5, b1);
         ShortestPathResult caseFour = queryTwoWaypoints(graph, a1, b5, c5, c1);
 
@@ -88,7 +85,7 @@ public class GraphService {
     }
 
     // --unit-weight-compare
-    public static void printCase2UnitWeightVersusHopBfs(Graph graph, List<Location> datasetA) {
+    public static void printCase2UnitWeightVersusHopBfs(WeightedGraph<String> graph, List<Location> datasetA) {
 
         List<Location> topA = top10(sortedCopy(datasetA));
 
@@ -104,12 +101,12 @@ public class GraphService {
 
         System.out.println();
 
-        Graph unitWeights = Graph.copyWithUniformEdgeWeight(graph, 1.0);
+        WeightedGraph<String> unitWeights = WeightedGraph.copyWithUniformEdgeWeight(graph, 1.0);
 
         ShortestPathResult hopResult =
-                UnweightedBreadthFirstSearch.shortestPathByHopCount(unitWeights, a1, a10, null);
+                unitWeights.shortestPathByHopCount(a1, a10, null);
 
-        ShortestPathResult unitDijkstra = Dijkstra.shortestPath(unitWeights, a1, a10);
+        ShortestPathResult unitDijkstra = unitWeights.shortestPathBetween(a1, a10);
 
         System.out.println("(A) BFS: pick the route that crosses the smallest number of edges (fewest hops).");
 
@@ -164,7 +161,7 @@ public class GraphService {
 
     }
 
-    private static void printUnitWeightRoughStats(Graph unitGraph,
+    private static void printUnitWeightRoughStats(WeightedGraph<String> unitGraph,
 
                                                  String start,
 
@@ -176,9 +173,9 @@ public class GraphService {
 
         for (int i = 0; i < warmup; i++) {
 
-            UnweightedBreadthFirstSearch.shortestPathByHopCount(unitGraph, start, goal, null);
+            unitGraph.shortestPathByHopCount(start, goal, null);
 
-            Dijkstra.shortestPath(unitGraph, start, goal, null);
+            unitGraph.shortestPathBetween(start, goal, null);
 
         }
 
@@ -202,7 +199,7 @@ public class GraphService {
 
             SearchMetrics mb = new SearchMetrics();
 
-            UnweightedBreadthFirstSearch.shortestPathByHopCount(unitGraph, start, goal, mb);
+            unitGraph.shortestPathByHopCount(start, goal, mb);
 
             sumNanosBfs += mb.elapsedNanosAlgorithm;
 
@@ -214,7 +211,7 @@ public class GraphService {
 
             SearchMetrics md = new SearchMetrics();
 
-            Dijkstra.shortestPath(unitGraph, start, goal, md);
+            unitGraph.shortestPathBetween(start, goal, md);
 
             sumNanosDij += md.elapsedNanosAlgorithm;
 
@@ -278,7 +275,7 @@ public class GraphService {
     }
 
     // chain dijkstra legs: start -> via... -> goal
-    public static ShortestPathResult shortestPathViaWaypoints(Graph graph,
+    public static ShortestPathResult shortestPathViaWaypoints(WeightedGraph<String> graph,
 
                                                               String start,
                                                               String goal,
@@ -323,7 +320,7 @@ public class GraphService {
         for (int i = 0; i + 1 < chain.size(); i++) {
 
             ShortestPathResult leg =
-                    Dijkstra.shortestPath(graph, chain.get(i), chain.get(i + 1));
+                    graph.shortestPathBetween(chain.get(i), chain.get(i + 1));
 
             accumulator = accumulator == null ? leg : concatenate(accumulator, leg);
 
@@ -374,7 +371,7 @@ public class GraphService {
     }
 
     // --bench, case 2 only
-    private static void printAlgorithmBenchmark(Graph graph,
+    private static void printAlgorithmBenchmark(WeightedGraph<String> graph,
                                                 ShortestPathResult weightedTruth,
                                                 String start,
                                                 String goal) {
@@ -391,10 +388,10 @@ public class GraphService {
         final int samples = 40;
 
         summarizeRuns("Dijkstra (baseline)", warmup, samples,
-                metrics -> Dijkstra.shortestPath(graph, start, goal, metrics));
+                metrics -> graph.shortestPathBetween(start, goal, metrics));
 
         summarizeRuns("Bidirectional Dijkstra", warmup, samples,
-                metrics -> BidirectionalDijkstra.shortestPath(graph, start, goal, metrics));
+                metrics -> graph.bidirectionalShortestPath(start, goal, metrics));
 
         System.out.printf(
                 "  Weighted shortest distance reference = %.6f%n%n",
@@ -443,12 +440,12 @@ public class GraphService {
                 relax / denom);
     }
 
-    private static ShortestPathResult queryCase1(Graph graph, String node) {
-        return Dijkstra.shortestPath(graph, node, node);
+    private static ShortestPathResult queryCase1(WeightedGraph<String> graph, String node) {
+        return graph.shortestPathBetween(node, node);
 
     }
 
-    private static ShortestPathResult queryViaWaypoint(Graph graph,
+    private static ShortestPathResult queryViaWaypoint(WeightedGraph<String> graph,
                                                        String start,
                                                        String waypoint,
                                                        String destination) {
@@ -457,7 +454,7 @@ public class GraphService {
 
     }
 
-    private static ShortestPathResult queryTwoWaypoints(Graph graph,
+    private static ShortestPathResult queryTwoWaypoints(WeightedGraph<String> graph,
 
                                                         String start,
                                                         String waypoint1,
@@ -502,7 +499,7 @@ public class GraphService {
 
     }
 
-    private static void printCase(Graph graph,
+    private static void printCase(WeightedGraph<String> graph,
                                   String title,
                                   ShortestPathResult outcome) {
 

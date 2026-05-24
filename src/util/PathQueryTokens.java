@@ -46,7 +46,7 @@ public final class PathQueryTokens {
 
     }
 
-    public static String validateChain(Graph graph, String origin, String target, List<String> waypoints) {
+    public static String validateChain(Graph<String> graph, String origin, String target, List<String> waypoints) {
 
         List<String> chain = new ArrayList<>();
 
