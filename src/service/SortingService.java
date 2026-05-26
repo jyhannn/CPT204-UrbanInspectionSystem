@@ -13,6 +13,9 @@ public class SortingService {
     private static final int WARMUP_RUNS = 50;
     private static final int BENCHMARK_RUNS = 100;
 
+    // final sorter for Top 10 (Task B uses this list)
+    private static final Sorter PRODUCTION_SORTER = new MergeSort();
+
     public static List<Location> getTop10(List<Location> sortedList) {
 
         List<Location> top10 = new ArrayList<>();
@@ -24,7 +27,8 @@ public class SortingService {
         return top10;
     }
 
-    public static void processDatasetWithPivotComparison(
+    // run Task A for one dataset, print results, return SortingResult
+    public static SortingResult processDatasetWithPivotComparison(
             String datasetName,
             List<Location> originalList,
             Sorter lastPivot,
@@ -36,10 +40,6 @@ public class SortingService {
 
         Sorter bubbleSort = new BubbleSort();
         Sorter mergeSort = new MergeSort();
-
-        // =========================
-        // Runtime measurement (ns)
-        // =========================
 
         double bubbleTimeNs =
                 Timer.measureAverageRuntime(
@@ -73,10 +73,6 @@ public class SortingService {
                         BENCHMARK_RUNS
                 );
 
-        // =========================
-        // Output baseline algorithms
-        // =========================
-
         System.out.println("Sorting Performance (ns):");
 
         System.out.printf("%-25s : %.2f ns%n",
@@ -88,10 +84,6 @@ public class SortingService {
                 mergeTimeNs);
 
         System.out.println();
-
-        // =========================
-        // Pivot strategy comparison
-        // =========================
 
         System.out.println("QuickSort Pivot Comparison (ns):");
 
@@ -105,29 +97,23 @@ public class SortingService {
 
         System.out.println();
 
-        // =========================
-        // Generate sorted result
-        // =========================
+        List<Location> sortedList = new ArrayList<>(originalList);
+        PRODUCTION_SORTER.sort(sortedList);
+        List<Location> top10 = getTop10(sortedList);
 
-        List<Location> sortedList =
-                new ArrayList<>(originalList);
-
-        middlePivot.sort(sortedList);
-
-        List<Location> top10 =
-                getTop10(sortedList);
-
-        // =========================
-        // Output Top 10
-        // =========================
-
-        System.out.println("Top 10 Locations:");
+        System.out.println("Top 10 Locations (ranked by "
+                + PRODUCTION_SORTER.getAlgorithmName() + ", passed to Task B):");
 
         for (int i = 0; i < top10.size(); i++) {
-
-            System.out.println(
-                    (i + 1) + ". " + top10.get(i)
-            );
+            System.out.println((i + 1) + ". " + top10.get(i));
         }
+
+        return new SortingResult(
+                bubbleTimeNs,
+                mergeTimeNs,
+                lastTimeNs,
+                middleTimeNs,
+                top10
+        );
     }
 }

@@ -4,8 +4,6 @@ import graph.SearchMetrics;
 import graph.ShortestPathResult;
 import graph.WeightedGraph;
 import model.Location;
-import sort.QuickSortMiddlePivot;
-import sort.Sorter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,20 +12,20 @@ import java.util.Objects;
 public class GraphService {
 
     public static void runTaskB(WeightedGraph<String> graph,
-                                List<Location> datasetA,
-                                List<Location> datasetB,
-                                List<Location> datasetC) {
+                                List<Location> targetsA,
+                                List<Location> targetsB,
+                                List<Location> targetsC) {
 
-        runTaskB(graph, datasetA, datasetB, datasetC, false);
+        runTaskB(graph, targetsA, targetsB, targetsC, false);
     }
 
     public static void runTaskB(WeightedGraph<String> graph,
-                                List<Location> datasetA,
-                                List<Location> datasetB,
-                                List<Location> datasetC,
+                                List<Location> targetsA,
+                                List<Location> targetsB,
+                                List<Location> targetsC,
                                 boolean benchmark) {
 
-        runTaskBBody(graph, datasetA, datasetB, datasetC, benchmark);
+        runTaskBBody(graph, targetsA, targetsB, targetsC, benchmark);
     }
 
     public static void printPathQueryResult(WeightedGraph<String> graph,
@@ -39,28 +37,23 @@ public class GraphService {
     }
 
     private static void runTaskBBody(WeightedGraph<String> graph,
-                                     List<Location> datasetA,
-                                     List<Location> datasetB,
-                                     List<Location> datasetC,
+                                     List<Location> targetsA,
+                                     List<Location> targetsB,
+                                     List<Location> targetsC,
                                      boolean benchmark) {
 
-        List<Location> topA = top10(sortedCopy(datasetA));
-
-        List<Location> topB = top10(sortedCopy(datasetB));
-
-        List<Location> topC = top10(sortedCopy(datasetC));
-
-        String a1 = idAt(topA, 0);
-        String a10 = idAt(topA, 9);
-        String b1 = idAt(topB, 0);
-        String b5 = idAt(topB, 4);
-        String c1 = idAt(topC, 0);
-        String c5 = idAt(topC, 4);
+        String a1 = idAt(targetsA, 0);
+        String a10 = idAt(targetsA, 9);
+        String b1 = idAt(targetsB, 0);
+        String b5 = idAt(targetsB, 4);
+        String c1 = idAt(targetsC, 0);
+        String c5 = idAt(targetsC, 4);
 
         System.out.println(
                 "\n==================== Task B: Shortest Paths (Dijkstra core) ====================");
 
-        System.out.println("Selected nodes (indices 1-based within top-10):");
+        // endpoints come from Task A Top 10; routing uses full paths.csv graph
+        System.out.println("Selected nodes from Task A Top 10 (indices 1-based within each dataset):");
         System.out.println("  A1 = " + a1 + ", A10 = " + a10);
         System.out.println("  B1 = " + b1 + ", B5 = " + b5);
         System.out.println("  C1 = " + c1 + ", C5 = " + c5);
@@ -85,13 +78,12 @@ public class GraphService {
     }
 
     // --unit-weight-compare
-    public static void printCase2UnitWeightVersusHopBfs(WeightedGraph<String> graph, List<Location> datasetA) {
+    public static void printCase2UnitWeightVersusHopBfs(WeightedGraph<String> graph,
+                                                        List<Location> targetsA) {
 
-        List<Location> topA = top10(sortedCopy(datasetA));
+        String a1 = idAt(targetsA, 0);
 
-        String a1 = idAt(topA, 0);
-
-        String a10 = idAt(topA, 9);
+        String a10 = idAt(targetsA, 9);
 
         System.out.println("\n--- BFS hops vs Dijkstra on w=1 graph ---");
 
@@ -527,32 +519,6 @@ public class GraphService {
         System.out.printf("  Total cost: %.6f%n", outcome.getTotalCost());
 
         System.out.println();
-    }
-
-    private static List<Location> sortedCopy(List<Location> dataset) {
-
-        List<Location> copy = new ArrayList<>(dataset);
-
-        Sorter sorter = new QuickSortMiddlePivot();
-
-        sorter.sort(copy);
-
-        return copy;
-    }
-
-    private static List<Location> top10(List<Location> sortedDescending) {
-
-        List<Location> slice = new ArrayList<>();
-
-        int limit = Math.min(10, sortedDescending.size());
-
-        for (int i = 0; i < limit; i++) {
-
-            slice.add(sortedDescending.get(i));
-        }
-
-        return slice;
-
     }
 
     private static String idAt(List<Location> list, int idx) {

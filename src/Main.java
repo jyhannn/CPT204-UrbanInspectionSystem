@@ -2,6 +2,7 @@ import graph.WeightedGraph;
 import graph.ShortestPathResult;
 import model.Location;
 import service.GraphService;
+import service.SortingResult;
 import service.SortingService;
 import ui.PathQueryFrame;
 import util.CSVReader;
@@ -31,15 +32,20 @@ public class Main {
         Sorter lastPivot = new QuickSortLastPivot();
         Sorter middlePivot = new QuickSortMiddlePivot();
 
-        runExperiment("Dataset A", datasetA, lastPivot, middlePivot);
-        runExperiment("Dataset B", datasetB, lastPivot, middlePivot);
-        runExperiment("Dataset C", datasetC, lastPivot, middlePivot);
+        SortingResult resultA = runExperiment("Dataset A", datasetA, lastPivot, middlePivot);
+        SortingResult resultB = runExperiment("Dataset B", datasetB, lastPivot, middlePivot);
+        SortingResult resultC = runExperiment("Dataset C", datasetC, lastPivot, middlePivot);
 
-        GraphService.runTaskB(roadNetwork, datasetA, datasetB, datasetC, opt(args, "--bench"));
+        GraphService.runTaskB(
+                roadNetwork,
+                resultA.getTop10(),
+                resultB.getTop10(),
+                resultC.getTop10(),
+                opt(args, "--bench"));
 
         if (opt(args, "--unit-weight-compare")) {
 
-            GraphService.printCase2UnitWeightVersusHopBfs(roadNetwork, datasetA);
+            GraphService.printCase2UnitWeightVersusHopBfs(roadNetwork, resultA.getTop10());
 
         }
 
@@ -142,12 +148,12 @@ public class Main {
 
     }
 
-    private static void runExperiment(String datasetName,
-                                      List<Location> dataset,
-                                      Sorter lastPivot,
-                                      Sorter middlePivot) {
+    private static SortingResult runExperiment(String datasetName,
+                                               List<Location> dataset,
+                                               Sorter lastPivot,
+                                               Sorter middlePivot) {
 
-        SortingService.processDatasetWithPivotComparison(
+        return SortingService.processDatasetWithPivotComparison(
                 datasetName,
                 dataset,
                 lastPivot,

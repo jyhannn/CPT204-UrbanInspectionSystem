@@ -6,6 +6,7 @@ out/
 
 ### Report assets (local only) ###
 figures/
+docs/
 
 ### Eclipse ###
 .apt_generated
