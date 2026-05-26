@@ -19,7 +19,6 @@ public class SortingResult {
                          double lastPivotTime,
                          double middlePivotTime,
                          List<Location> top10) {
-
         this.bubbleTime = bubbleTime;
         this.mergeTime = mergeTime;
         this.lastPivotTime = lastPivotTime;
@@ -42,7 +41,6 @@ public class SortingResult {
     public double getMiddlePivotTime() {
         return middlePivotTime;
     }
-
     // Top 10 from this dataset, used by Task B
     public List<Location> getTop10() {
         return Collections.unmodifiableList(top10);

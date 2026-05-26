@@ -12,34 +12,24 @@ public class QuickSortMiddlePivot implements Sorter {
     }
 
     private void quickSort(List<Location> list, int low, int high) {
-
         if (low < high) {
-
             int pivotIndex = partition(list, low, high);
-
             quickSort(list, low, pivotIndex - 1);
             quickSort(list, pivotIndex + 1, high);
         }
     }
 
     private int partition(List<Location> list, int low, int high) {
-
         int middle = (low + high) / 2;
-
         swap(list, middle, high);
-
         Location pivot = list.get(high);
-
         int i = low - 1;
-
         for (int j = low; j < high; j++) {
-
             if (compare(list.get(j), pivot) <= 0) {
                 i++;
                 swap(list, i, j);
             }
         }
-
         swap(list, i + 1, high);
         return i + 1;
     }
@@ -51,10 +41,8 @@ public class QuickSortMiddlePivot implements Sorter {
     }
 
     private int compare(Location a, Location b) {
-
         if (a.getPriorityScore() < b.getPriorityScore()) return 1;
         if (a.getPriorityScore() > b.getPriorityScore()) return -1;
-
         return a.getLocationId().compareTo(b.getLocationId());
     }
 
