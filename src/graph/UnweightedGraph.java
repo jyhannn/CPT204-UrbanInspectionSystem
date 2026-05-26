@@ -235,14 +235,14 @@ public class UnweightedGraph<V> implements Graph<V> {
 
     protected List<V> buildPathFromParents(int startIndex, int goalIndex, int[] parent) {
         List<V> path = new ArrayList<>();
-        int cursor = goalIndex;
+        int currentIndex = goalIndex;
 
-        while (cursor != -1) {
-            path.add(getVertex(cursor));
-            if (cursor == startIndex) {
+        while (currentIndex != -1) {
+            path.add(getVertex(currentIndex));
+            if (currentIndex == startIndex) {
                 break;
             }
-            cursor = parent[cursor];
+            currentIndex = parent[currentIndex];
         }
 
         if (path.isEmpty() || !path.get(path.size() - 1).equals(getVertex(startIndex))) {
@@ -315,11 +315,11 @@ public class UnweightedGraph<V> implements Graph<V> {
 
         public List<V> getPath(int vertexIndex) {
             List<V> path = new ArrayList<>();
-            int cursor = vertexIndex;
+            int currentIndex = vertexIndex;
 
-            while (cursor != -1) {
-                path.add(vertices.get(cursor));
-                cursor = parent[cursor];
+            while (currentIndex != -1) {
+                path.add(vertices.get(currentIndex));
+                currentIndex = parent[currentIndex];
             }
 
             return path;

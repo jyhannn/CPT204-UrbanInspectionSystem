@@ -374,14 +374,14 @@ public class WeightedGraph<V> extends UnweightedGraph<V> {
                                             int[] towardStartParent,
                                             int[] towardGoalParent) {
         List<V> head = new ArrayList<>();
-        int cursor = meeting;
+        int currentIndex = meeting;
 
-        while (cursor != -1) {
-            head.add(getVertex(cursor));
-            if (cursor == startIndex) {
+        while (currentIndex != -1) {
+            head.add(getVertex(currentIndex));
+            if (currentIndex == startIndex) {
                 break;
             }
-            cursor = towardStartParent[cursor];
+            currentIndex = towardStartParent[currentIndex];
         }
 
         if (head.isEmpty() || !head.get(head.size() - 1).equals(getVertex(startIndex))) {
@@ -391,13 +391,13 @@ public class WeightedGraph<V> extends UnweightedGraph<V> {
         Collections.reverse(head);
         List<V> path = new ArrayList<>(head);
 
-        cursor = towardGoalParent[meeting];
-        while (cursor != -1) {
-            path.add(getVertex(cursor));
-            if (cursor == goalIndex) {
+        currentIndex = towardGoalParent[meeting];
+        while (currentIndex != -1) {
+            path.add(getVertex(currentIndex));
+            if (currentIndex == goalIndex) {
                 break;
             }
-            cursor = towardGoalParent[cursor];
+            currentIndex = towardGoalParent[currentIndex];
         }
 
         if (path.isEmpty() || !path.get(path.size() - 1).equals(getVertex(goalIndex))) {
